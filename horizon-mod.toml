@@ -1,0 +1,57 @@
+id = "dungeoncrawl"
+name = "Dungeon Crawl"
+version = "0.1.13"
+description = """Dungeon Crawl for Horizon: registers the jar's dungeoncrawl:dungeon structure
+type, places a carried connector-node model through the jar's vanilla/default theme, and
+places a chest carrying the jar's stage_1 loot table. Slice 2 adds the jar's six custom
+loot functions (random_item, enchanted_book, material_blocks, random_potion, shield,
+suspicious_stew) on the stamped loot_function v2 hook. Slice 3 carries all eleven jar
+chest tables (stage_1..5, food, secret_room, supply, treasure, forge, library) and the
+jar's loot-level -> table map. Slice 4 re-cuts the port at the campaign pin and adds the
+monster family: the five stages of entity, armour, weapon and potion tables, a spawner
+in the carried piece, and the equipment and potion rolls applied to the mobs a
+dungeoncrawl spawner marks. Slice 5 ports the jar's layer/node generator for the first
+layer: a 17x17 grid walked from the centre places rooms, nodes, corridors, stairs, the
+starter room and the secret room, one structure piece per tile. Slice 6 places the whole five-layer stack
+(layers 1-4 nine blocks down, each starting at the layer above's stairs, with
+the jar's per-layer settings and per-layer chest/spawner stages) and the jar's
+bottom/top staircase models. Slice 7 carries the jar's per-role models and its
+ModelSelector pools (44 models, 225 weighted pool entries across the five layers),
+so every room, node variant, corridor, corridor linker and node connector places
+its own model; DungeonDecoration is carried as a rule but the vanilla/default
+theme declares none. Slice 8 carries the models' extras: their NBT block state
+properties (rotated with the piece), their baked features (chest, spawner and
+ceiling-spawner placements), their multipart overrides (with every multipart
+model they name), and the node connector as its own piece with the jar's
+bounding box. Slice 9 places every remaining feature kind (tnt chest, graves,
+stairs, sewer holes, crops) with the jar's guards, honours follow_up chains,
+recurses multipart children's own features and multipart overrides, and reads
+the jar's variation bytes for carpet variants. Slice 10 carries the jar's
+whole theming system: every primary theme, every secondary theme, the biome
+mappings and the lower-layer pools, with the jar's per-layer theme assignment
+(layers 0-1 top, 2 upper catacombs, 3 catacombs, 4+ hell), secondary-theme
+block types and DungeonDecoration placing vines from a theme that declares
+them. The biome mapping's generation-time selection is blocked by the pin's
+opaque biome identity at the structure surface; the mapping rule is carried
+and read in game through the status command. Slice 11 registers the jar's
+four custom command argument types (theme, secondary theme, dungeon model,
+model block definition), which parse carried ids and complete from them; a
+theme argument forces the top layers' theme pair, and every chest now rolls
+the jar's 10 % vanilla loot-table detour and carries the theme info the jar
+writes into its block entity. The wither-skeleton loot override remains a
+gap. Slice 12 places the jar's entrance piece one layer above layer 0 (its
+model drawn from the entrance pool, with the staircase column up to the
+surface) and starts the dungeon at the jar's entry height: the lowest ground of
+eight corner rings minus 24, refused under a 45-block margin (or below y 16). Slice 13 ports the jar's
+corridor side-room feature: after each layer's walk, a corridor with fewer
+than four open sides rolls the jar's 7.5 % for one side room, which is placed on
+a free neighbouring tile with both sides opened toward each other."""
+authors = ["xiroc", "Greymerk", "AdLf0208"]
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "7ec3f5b46c2cd06bff377e8080bffef3e7edff19"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
