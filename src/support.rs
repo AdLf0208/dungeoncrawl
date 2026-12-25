@@ -511,12 +511,24 @@ fn world_pos(origin: [i32; 3], tile: [i32; 2], layer: i32) -> [i32; 3] {
     ]
 }
 
-/// One planned piece's world position: the layer's grid position, and the
-/// entrance one layer spacing above layer 0 (`DungeonBuilder.build`).
+/// One planned piece's world position: the layer's grid position, the entrance
+/// one layer spacing above layer 0 (`DungeonBuilder.build`), and a node
+/// connector re-centred by `DungeonNodeConnector.adjustPositionAndBounds`.
 fn piece_pos(origin: [i32; 3], piece: &layout::Piece, layer: i32) -> [i32; 3] {
     let pos = world_pos(origin, piece.pos, layer);
     if piece.kind == layout::Kind::Entrance {
         [pos[0], runtime::entrance_y(pos[1]), pos[2]]
+    } else if piece.kind == layout::Kind::NodeConnector
+        && let Some(model) = piece.model
+    {
+        let model = &model_data::MODELS[model as usize];
+        runtime::connector_adjust(
+            pos,
+            piece.rotation,
+            i32::from(model.length),
+            i32::from(model.height),
+        )
+        .0
     } else {
         pos
     }
@@ -1515,6 +1527,27 @@ impl StructurePiece for DungeonPiece {
             let (x, z) = (o[0] + 4 + min[0], o[2] + 4 + min[1]);
             return BoundingBox::new([x, 0, z], [x + side, 512, z + side]);
         }
+        if self.kind == layout::Kind::NodeConnector
+            && let Some(model) = self.model()
+        {
+            // `DungeonNodeConnector.adjustPositionAndBounds`: the box is 5 ×
+            // height × length for Rotation 0/180, length × height × 5 for
+            // 90/270, anchored at the re-centred world position.
+            let (_, extent) = runtime::connector_adjust(
+                o,
+                self.rotation,
+                i32::from(model.length),
+                i32::from(model.height),
+            );
+            return BoundingBox::new(
+                o,
+                [
+                    o[0] + extent[0] - 1,
+                    o[1] + extent[1] - 1,
+                    o[2] + extent[2] - 1,
+                ],
+            );
+        }
         if self.model().is_some() || !self.multipart.is_empty() {
             let (min, max) = self.bounds();
             BoundingBox::new(
@@ -1638,18 +1671,25 @@ fn include_multipart_features(
 }
 
 /// The first block a model writes at `origin`, as a world position.
-fn first_writing_block(
+/// One connector probe at the far end of the shift axis: for jar Rotation
+/// 0/180 (z shift) use the greatest z, for 90/270 (x shift) the greatest x.
+/// Shifting that probe back to the unadjusted ring tile therefore lands
+/// outside the connector's adjusted box, so a block there proves the
+/// re-centring happened.
+fn connector_probe_block(
     origin: [i32; 3],
     model: &model_data::Model,
     turns: u8,
     theme: u16,
     secondary: u16,
 ) -> Option<[i32; 3]> {
+    let axis = if turns.is_multiple_of(2) { 2 } else { 0 };
     model
         .blocks
         .iter()
-        .find(|block| block_writes(block, theme, secondary))
+        .filter(|block| block_writes(block, theme, secondary))
         .map(|block| runtime::model_pos(origin, model, turns, block.pos))
+        .max_by_key(|pos| pos[axis])
 }
 
 /// The first block a legacy table model writes at `origin`, as a world
@@ -2319,14 +2359,14 @@ fn status() -> Vec<String> {
                 }
                 if p.kind == layout::Kind::NodeConnector {
                     let [x, y, z] = pos;
-                    match first_writing_block(pos, model, turns, p.theme, p.secondary) {
-                        Some([px, py, pz]) => lines.push(format!(
-                            "node connector: {x} {y} {z} model {}, probe {px} {py} {pz}",
-                            model.key
-                        )),
-                        None => {
-                            lines.push(format!("node connector: {x} {y} {z} model {}", model.key))
-                        }
+                    let [rx, ry, rz] = world_pos(generated.origin, p.pos, layer.layer);
+                    let rest = format!(
+                        "node connector: {x} {y} {z} ring {rx} {ry} {rz} rot {} len {} model {}",
+                        p.rotation, model.length, model.key
+                    );
+                    match connector_probe_block(pos, model, turns, p.theme, p.secondary) {
+                        Some([px, py, pz]) => lines.push(format!("{rest}, probe {px} {py} {pz}")),
+                        None => lines.push(rest),
                     }
                 }
                 if !prop_probed

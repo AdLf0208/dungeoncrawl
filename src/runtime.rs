@@ -747,6 +747,30 @@ pub fn model_offset(model: &model_data::Model, quarter_turns: u8) -> [i16; 3] {
     }
 }
 
+/// `Orientation.getOppositeRotationFromFacing`: the jar's `Rotation` ordinal
+/// for each open node side (N/E/S/W → 90/180/270/0).
+pub const CONNECTOR_JAR_ROTATIONS: [u8; 4] = [1, 2, 3, 0];
+
+/// `DungeonNodeConnector.adjustPositionAndBounds`: the connector's re-centred
+/// world origin and bounding-box extent `[x, y, z]` from its ring position,
+/// the jar's `Rotation` ordinal, and the model's length and height. For
+/// `Rotation.NONE`/`CLOCKWISE_180` the z origin shifts by `-(length-3)/2` and
+/// the box is `5 × height × length`; for `CLOCKWISE_90`/`COUNTERCLOCKWISE_90`
+/// the x origin shifts by `-(length-3)/2` and the box is `length × height × 5`.
+#[must_use]
+pub fn connector_adjust(
+    ring: [i32; 3],
+    jar_rotation: u8,
+    length: i32,
+    height: i32,
+) -> ([i32; 3], [i32; 3]) {
+    let shift = (length - 3) / 2;
+    match jar_rotation % 4 {
+        0 | 2 => ([ring[0], ring[1], ring[2] - shift], [5, height, length]),
+        _ => ([ring[0] - shift, ring[1], ring[2]], [length, height, 5]),
+    }
+}
+
 /// The world position of one local model block at `quarter_turns`: the block is
 /// rotated inside the model's declared width/length, then the model's own
 /// offset (swapped for odd turns when the JSON says `rotate`) is added.
@@ -3564,5 +3588,70 @@ mod pillar_tests {
             !cap_stair_target(true, false),
             "nothing to hang the stair from"
         );
+    }
+
+    /// `Orientation.getOppositeRotationFromFacing`: N/E/S/W → 1/2/3/0.
+    #[test]
+    fn connector_jar_rotations_match_the_jars_orientation() {
+        assert_eq!(CONNECTOR_JAR_ROTATIONS, [1, 2, 3, 0]);
+    }
+
+    /// Jar Rotation 0/180 (W/E sides): shift z by -(length-3)/2, box x=5,
+    /// z=length.
+    #[test]
+    fn connector_adjust_shifts_z_for_east_and_west_sides() {
+        assert_eq!(
+            connector_adjust([100, 64, 200], 2, 5, 5),
+            ([100, 64, 199], [5, 5, 5])
+        );
+        assert_eq!(
+            connector_adjust([100, 64, 200], 0, 5, 5),
+            ([100, 64, 199], [5, 5, 5])
+        );
+    }
+
+    /// Jar Rotation 90/270 (N/S sides): shift x by -(length-3)/2, box
+    /// x=length, z=5.
+    #[test]
+    fn connector_adjust_shifts_x_for_north_and_south_sides() {
+        assert_eq!(
+            connector_adjust([100, 64, 200], 1, 5, 5),
+            ([99, 64, 200], [5, 5, 5])
+        );
+        assert_eq!(
+            connector_adjust([100, 64, 200], 3, 5, 5),
+            ([99, 64, 200], [5, 5, 5])
+        );
+    }
+
+    /// A length-7 connector shifts by 2, not 1, and its box is 7 along the
+    /// shifted axis.
+    #[test]
+    fn connector_adjust_scales_with_the_model_length() {
+        assert_eq!(
+            connector_adjust([100, 64, 200], 2, 7, 5),
+            ([100, 64, 198], [5, 5, 7])
+        );
+        assert_eq!(
+            connector_adjust([100, 64, 200], 1, 7, 5),
+            ([98, 64, 200], [7, 5, 5])
+        );
+    }
+
+    /// The branch is keyed on the jar's rotation: E/W (odd sides) use the z
+    /// branch, N/S (even sides) the x branch, opposite the old turn parity.
+    #[test]
+    fn connector_adjust_uses_the_jars_rotation_across_all_four_sides() {
+        let ring = [40, 12, -80];
+        for (side, jar_rotation) in CONNECTOR_JAR_ROTATIONS.iter().copied().enumerate() {
+            let (origin, extent) = connector_adjust(ring, jar_rotation, 7, 5);
+            if side.is_multiple_of(2) {
+                assert_eq!(origin, [38, 12, -80], "side {side} shifts x");
+                assert_eq!(extent, [7, 5, 5], "side {side} box");
+            } else {
+                assert_eq!(origin, [40, 12, -82], "side {side} shifts z");
+                assert_eq!(extent, [5, 5, 7], "side {side} box");
+            }
+        }
     }
 }

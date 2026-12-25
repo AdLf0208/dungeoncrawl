@@ -1,0 +1,436 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 4.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:apple",
+          "type": "minecraft:item",
+          "weight": 3
+        },
+        {
+          "name": "minecraft:mushroom_stew",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 4.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:bread",
+          "type": "minecraft:item",
+          "weight": 2
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 2.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:porkchop",
+          "type": "minecraft:item",
+          "weight": 3
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 2.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:cooked_porkchop",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 3.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:cod",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 3.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:cooked_cod",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 3.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:salmon",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 3.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:pufferfish",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 6.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:cookie",
+          "type": "minecraft:item",
+          "weight": 4
+        },
+        {
+          "name": "minecraft:cake",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 4.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:melon_slice",
+          "type": "minecraft:item",
+          "weight": 2
+        },
+        {
+          "name": "minecraft:dried_kelp",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 2.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:beef",
+          "type": "minecraft:item",
+          "weight": 3
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 2.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:cooked_beef",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 2.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:chicken",
+          "type": "minecraft:item",
+          "weight": 2
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 2.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:cooked_chicken",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 8.0,
+                "min": 3.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:rotten_flesh",
+          "type": "minecraft:item",
+          "weight": 16
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 4.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:spider_eye",
+          "type": "minecraft:item",
+          "weight": 8
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 7.0,
+                "min": 3.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:carrot",
+          "type": "minecraft:item",
+          "weight": 3
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 5.0,
+                "min": 2.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:potato",
+          "type": "minecraft:item",
+          "weight": 3
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 2.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:baked_potato",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 5.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:poisonous_potato",
+          "type": "minecraft:item",
+          "weight": 9
+        },
+        {
+          "name": "minecraft:pumpkin_pie",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 2.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:rabbit",
+          "type": "minecraft:item",
+          "weight": 2
+        },
+        {
+          "name": "minecraft:cooked_rabbit",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "minecraft:rabbit_stew",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 2.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:mutton",
+          "type": "minecraft:item",
+          "weight": 2
+        },
+        {
+          "name": "minecraft:cooked_porkchop",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 6.0,
+                "min": 3.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:beetroot",
+          "type": "minecraft:item",
+          "weight": 5
+        },
+        {
+          "name": "minecraft:beetroot_soup",
+          "type": "minecraft:item",
+          "weight": 3
+        },
+        {
+          "modifier": [
+            {
+              "add": false,
+              "count": {
+                "max": 3.0,
+                "min": 1.0,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:sweet_berries",
+          "type": "minecraft:item",
+          "weight": 2
+        },
+        {
+          "modifier": [
+            {
+              "type": "dungeoncrawl:suspicious_stew"
+            }
+          ],
+          "name": "minecraft:suspicious_stew",
+          "type": "minecraft:item",
+          "weight": 6
+        }
+      ],
+      "name": "food",
+      "rolls": {
+        "max": 11.0,
+        "min": 9.0,
+        "type": "minecraft:uniform"
+      }
+    }
+  ],
+  "random_sequence": "dungeoncrawl:chests/food",
+  "type": "minecraft:chest"
+}

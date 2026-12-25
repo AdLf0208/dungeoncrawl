@@ -1,6 +1,6 @@
 id = "dungeoncrawl"
 name = "Dungeon Crawl"
-version = "0.1.13"
+version = "0.1.14"
 description = """Dungeon Crawl for Horizon: registers the jar's dungeoncrawl:dungeon structure
 type, places a carried connector-node model through the jar's vanilla/default theme, and
 places a chest carrying the jar's stage_1 loot table. Slice 2 adds the jar's six custom
@@ -45,13 +45,17 @@ surface) and starts the dungeon at the jar's entry height: the lowest ground of
 eight corner rings minus 24, refused under a 45-block margin (or below y 16). Slice 13 ports the jar's
 corridor side-room feature: after each layer's walk, a corridor with fewer
 than four open sides rolls the jar's 7.5 % for one side room, which is placed on
-a free neighbouring tile with both sides opened toward each other."""
+a free neighbouring tile with both sides opened toward each other. Slice 15 ports the
+node connector's re-centred geometry from DungeonNodeConnector.adjustPositionAndBounds:
+the connector piece's origin and bounding box use the jar's rotation ordinal (N/E/S/W →
+90/180/270/0) and shift by -(model.length - 3) / 2 along z for Rotation 0/180 (E/W) or
+x for 90/270 (N/S)."""
 authors = ["xiroc", "Greymerk", "AdLf0208"]
 api = "0.2"
 side = "both"
 capabilities = ["registries"]
 
 [native]
-game = "26.3"
-horizon = "7ec3f5b46c2cd06bff377e8080bffef3e7edff19"
-mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+game = "26.4.1"
+horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"

@@ -1,0 +1,146 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "modifier": [
+            {
+              "count": {
+                "max": 8,
+                "min": 4
+              },
+              "type": "set_count"
+            }
+          ],
+          "name": "minecraft:coal",
+          "type": "minecraft:item"
+        }
+      ],
+      "name": "guaranteed_coal",
+      "rolls": {
+        "max": 2,
+        "min": 1
+      }
+    },
+    {
+      "entries": [
+        {
+          "modifier": [
+            {
+              "count": {
+                "max": 8,
+                "min": 4
+              },
+              "type": "set_count"
+            }
+          ],
+          "name": "minecraft:iron_ingot",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "levels": 5,
+              "type": "enchant_with_levels"
+            }
+          ],
+          "name": "minecraft:iron_helmet",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "levels": 5,
+              "type": "enchant_with_levels"
+            }
+          ],
+          "name": "minecraft:iron_chestplate",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "levels": 5,
+              "type": "enchant_with_levels"
+            }
+          ],
+          "name": "minecraft:iron_leggings",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "levels": 5,
+              "type": "enchant_with_levels"
+            }
+          ],
+          "name": "minecraft:iron_boots",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "levels": 5,
+              "type": "enchant_with_levels"
+            }
+          ],
+          "name": "minecraft:chainmail_helmet",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "levels": 5,
+              "type": "enchant_with_levels"
+            }
+          ],
+          "name": "minecraft:chainmail_chestplate",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "levels": 5,
+              "type": "enchant_with_levels"
+            }
+          ],
+          "name": "minecraft:chainmail_leggings",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "levels": 5,
+              "type": "enchant_with_levels"
+            }
+          ],
+          "name": "minecraft:chainmail_boots",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "minecraft:iron_block",
+          "type": "minecraft:item"
+        },
+        {
+          "name": "minecraft:iron_sword",
+          "type": "minecraft:item"
+        },
+        {
+          "modifier": [
+            {
+              "loot_level": 1,
+              "type": "dungeoncrawl:random_item"
+            }
+          ],
+          "name": "minecraft:air",
+          "type": "minecraft:item"
+        }
+      ],
+      "name": "forge",
+      "rolls": {
+        "max": 4,
+        "min": 2
+      }
+    }
+  ]
+}

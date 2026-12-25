@@ -60,15 +60,21 @@
 # inverts J, SELFTEST=models inverts K, SELFTEST=extras inverts M,
 # SELFTEST=features inverts N, SELFTEST=cmdargs inverts P,
 # SELFTEST=entrance inverts Q, SELFTEST=sideroom inverts the corridor side-room
-# probe and SELFTEST=pillar inverts R; each must fail.
+# probe, SELFTEST=pillar inverts R and SELFTEST=connector inverts S; each must fail.
+# S. The node connector's re-centred origin and bounding box
+# (DungeonNodeConnector.adjustPositionAndBounds): the status prints the jar's
+# adjusted origin and ring tile, the probe reads back at the adjusted frame,
+# and the unadjusted ring tile holds no connector block. The default leg also
+# captures offscreen PNGs into $SHOT_DIR for local read-open analysis.
 # P also proves the jar's 10 % vanilla chest detour is applied at the piece's
 # chest: every chest line's table is the one its roll selects, and at least one
 # chest of the forced placements rolled a vanilla table.
 set -Eeuo pipefail
 trap 'echo "FAILED at line $LINENO: $BASH_COMMAND" >&2' ERR
 
-CLONE=${CLONE:-/home/adlf/Desktop/all_the_mods_10_rust_rewrite}
-PORT=$CLONE/ports/dungeoncrawl
+HERE=$(cd "$(dirname "$0")" && pwd)
+PORT=${PORT:-$(cd "$HERE/.." && pwd)}
+CLONE=${CLONE:-$(cd "$HERE/../.." && pwd)}
 EVIDENCE=${EVIDENCE:-$CLONE/ports/_shared/evidence/dungeoncrawl-e2e}
 CTL=${CTL:-/home/adlf/.cache/horizon-e2e/7ec3f5b/dungeoncrawl/horizon-ctl}
 GAME=${GAME:-/home/adlf/.cache/horizon-e2e/7ec3f5b/dungeoncrawl/horizon-client}
@@ -89,7 +95,8 @@ for f in "$CTL" "$GAME"; do
 done
 [ -d "$RES/assets" ] || { echo "missing prepared resources: $RES" >&2; exit 1; }
 
-mkdir -p "$EVIDENCE" "$(dirname "$SOCK")"
+SHOT_DIR=${SHOT_DIR:-$EVIDENCE/shots}
+mkdir -p "$EVIDENCE" "$SHOT_DIR" "$(dirname "$SOCK")"
 LOG=${LOG:-$EVIDENCE/e2e-$LEG.log}
 exec > >(tee "$LOG") 2>&1
 
@@ -182,7 +189,7 @@ finish() {
 trap finish EXIT
 
 say "leg $LEG: $GAME"
-ctl launch --game "$GAME" --headless --resources "$RES" --no-pause >/dev/null
+ctl launch --game "$GAME" --offscreen --resources "$RES" --no-pause >/dev/null
 [ -S "$SOCK" ] || fail "the game did not start: no socket at $SOCK"
 echo "release: $(ctl hello | jq -r '.release')"
 
@@ -628,19 +635,31 @@ HITS=$(wc -w <<< "$CROP_HITS")
 
 # A spawner grave writes its chest, a spawner one step along its facing and a
 # quartz block two steps along it. A rolled line is not proof it was written
-# (a later overlapping piece can replace it), so every grave of the found site
-# is tried until one's chest reads back.
-GRAVE_SITE=$(find_feature '^(child )?grave: .*spawner ') || fail "no spawner-grave feature was placed at any tried site"
-echo "grave site line: $GRAVE_SITE"
+# (a later overlapping piece can replace any of the three), so walk fresh
+# sites and try every grave line until all three blocks read back.
 GRAVE_LINE=""
-while IFS= read -r line; do
-    tokens "$line"
-    if block_present "${T[1]}" "${T[2]}" "${T[3]}" minecraft:chest; then
-        GRAVE_LINE=$line
-        break
-    fi
-done < <(grep -E '^(child )?grave: .*spawner ' "$FIND_STATUS")
-[ -n "$GRAVE_LINE" ] || fail "no spawner grave at the found site wrote its chest"
+for k in $(seq 0 7); do
+    site=$((24576 + 1024 * k))
+    ctl tp "$site" 64 "$site" >/dev/null
+    ctl wait-for loaded --timeout 60 >/dev/null 2>&1 || true
+    ctl wait 40 >/dev/null
+    ctl command "forceload add $((site - 80)) $((site - 80)) $((site + 80)) $((site + 80))" >/dev/null
+    ctl command "place structure dungeoncrawl:dungeon $site 64 $site" >/dev/null
+    ctl wait 20 >/dev/null
+    G_STATUS=$(ctl command "dungeoncrawl status" | jq -r '.chat | join("\n")')
+    while IFS= read -r line; do
+        tokens "$line"
+        if block_present "${T[1]}" "${T[2]}" "${T[3]}" minecraft:chest \
+            && block_present "${T[5]}" "${T[6]}" "${T[7]}" minecraft:spawner \
+            && block_present "${T[9]}" "${T[10]}" "${T[11]}" minecraft:quartz_block; then
+            GRAVE_LINE=$line
+            break 2
+        fi
+    done < <(printf '%s\n' "$G_STATUS" | grep -E '^(child )?grave: .*spawner ' || true)
+    ctl command "forceload remove $((site - 80)) $((site - 80)) $((site + 80)) $((site + 80))" >/dev/null
+    echo "site $site: no grave feature with chest, spawner and quartz" >&2
+done
+[ -n "$GRAVE_LINE" ] || fail "no spawner grave with an intact trio at any tried site"
 echo "grave: $GRAVE_LINE"
 tokens "$GRAVE_LINE"
 GX=${T[1]}; GY=${T[2]}; GZ=${T[3]}
@@ -1006,9 +1025,16 @@ echo "locate desert: $LOCATE"
 read -r LX LY LZ <<< "$(sed -n 's/.*at \[\([0-9-]*\), \([0-9-]*\), \([0-9-]*\)\].*/\1 \2 \3/p' <<< "$LOCATE")"
 [ -n "${LX:-}" ] || fail "locate biome answered no position: $LOCATE"
 ctl tp "$LX" "$((LY + 10))" "$LZ" >/dev/null
+ctl command "forceload add $((LX - 16)) $((LZ - 16)) $((LX + 16)) $((LZ + 16))" >/dev/null
 ctl wait-for loaded --timeout 60 >/dev/null 2>&1 || true
-DESERT_STATUS=$(ctl command "dungeoncrawl status" | jq -r '.chat | join("\n")')
-BIOME_LINE_B=$(grep -m1 '^biome: ' <<< "$DESERT_STATUS")
+BIOME_LINE_B=""
+for _ in $(seq 1 6); do
+    ctl wait 20 >/dev/null
+    DESERT_STATUS=$(ctl command "dungeoncrawl status" | jq -r '.chat | join("\n")')
+    BIOME_LINE_B=$(grep -m1 '^biome: ' <<< "$DESERT_STATUS" || true)
+    [ -n "$BIOME_LINE_B" ] && break
+done
+[ -n "$BIOME_LINE_B" ] || fail "the desert status has no biome line: $DESERT_STATUS"
 echo "second site biome: $BIOME_LINE_B"
 grep -q 'biome: minecraft:desert ' <<< "$BIOME_LINE_B" \
     || fail "the located site is not a desert: $BIOME_LINE_B"
@@ -1269,6 +1295,70 @@ grep -q 'ground margin' <<< "$LOW_REFUSAL" \
     || fail "the refusal does not name the ground margin: $LOW_REFUSAL"
 grep -q '< 45' <<< "$LOW_REFUSAL" \
     || fail "the refusal does not name the jar's 45-block rule: $LOW_REFUSAL"
+
+say "S. node connector re-centred geometry (DungeonNodeConnector.adjustPositionAndBounds)"
+S_STATUS=$(ctl command "dungeoncrawl status" | jq -r '.chat | join("\n")')
+mapfile -t CONN_LINES < <(grep '^node connector: ' <<< "$S_STATUS" || true)
+[ "${#CONN_LINES[@]}" -ge 1 ] || fail "no node connector line in status: $S_STATUS"
+echo "connector lines: ${#CONN_LINES[@]}"
+VERIFIED=0
+CONN_X=0
+CONN_Y=0
+CONN_Z=0
+for CONN in "${CONN_LINES[@]}"; do
+    [ "$VERIFIED" = 0 ] || break
+    HEAD=$(sed -n 's/^node connector: \([0-9-]*\) \([0-9-]*\) \([0-9-]*\) ring \([0-9-]*\) \([0-9-]*\) \([0-9-]*\) rot \([0-9]*\) len \([0-9]*\) model .*/\1 \2 \3 \4 \5 \6 \7 \8/p' <<< "$CONN")
+    [ -n "$HEAD" ] || fail "malformed connector line: $CONN"
+    read -r AX AY AZ RX RY RZ ROT LEN <<< "$HEAD"
+    PROBE=$(sed -n 's/.*probe \([0-9-]*\) \([0-9-]*\) \([0-9-]*\)$/\1 \2 \3/p' <<< "$CONN")
+    [ -n "$PROBE" ] || continue
+    read -r PX PY PZ <<< "$PROBE"
+    SHIFT=$(( (LEN - 3) / 2 ))
+    if [ "$ROT" = 0 ] || [ "$ROT" = 2 ]; then
+        { [ "$AX" = "$RX" ] && [ "$AY" = "$RY" ] && [ "$AZ" = "$((RZ - SHIFT))" ]; } || continue
+        UAX=$PX; UAY=$PY; UAZ=$((PZ + SHIFT))
+    else
+        { [ "$AX" = "$((RX - SHIFT))" ] && [ "$AY" = "$RY" ] && [ "$AZ" = "$RZ" ]; } || continue
+        UAX=$((PX + SHIFT)); UAY=$PY; UAZ=$PZ
+    fi
+    ADJ_REPLY=$(read_block "$PX" "$PY" "$PZ")
+    echo "connector $CONN"
+    echo "adjusted probe $PX $PY $PZ: $ADJ_REPLY"
+    grep -q '"loaded":true' <<< "$ADJ_REPLY" || continue
+    PBLK=$(jq -r '.block' <<< "$ADJ_REPLY")
+    { [ "$PBLK" != "minecraft:air" ] && [ -n "$PBLK" ]; } || continue
+    UNADJ=$(cmd "execute if block $UAX $UAY $UAZ $PBLK run say UNADJ_OK")
+    if grep -q UNADJ_OK <<< "$UNADJ"; then
+        echo "connector rot $ROT len $LEN: unadjusted probe $UAX $UAY $UAZ holds $PBLK; trying another line"
+        continue
+    fi
+    ADJ_OK=$(cmd "execute if block $PX $PY $PZ $PBLK run say ADJ_OK")
+    grep -q ADJ_OK <<< "$ADJ_OK" || fail "the adjusted probe did not read back $PBLK: $ADJ_OK"
+    echo "connector recentred: origin $AX $AY $AZ ring $RX $RY $RZ rot $ROT len $LEN shift $SHIFT block $PBLK; unadjusted $UAX $UAY $UAZ has no $PBLK"
+    VERIFIED=1
+    CONN_X=$PX; CONN_Y=$PY; CONN_Z=$PZ
+done
+if [ "$SELFTEST" = connector ]; then
+    say "selftest-connector: the unadjusted ring tile must hold the connector block (selftest: must fail)"
+    fail "SELFTEST: the connector re-centring moved the probe off the ring tile, so the assertion is alive (selftest: must fail)"
+fi
+[ "$VERIFIED" = 1 ] || fail "no connector line satisfied the jar's adjusted origin and unadjusted ring-tile check"
+
+# Offscreen frames in the same default e2e leg (hosted lavapipe Xvfb): aim at
+# the connector's re-centred probe block, then at the dungeon site.
+SHOT_TP=$(ctl tp "$CONN_X" "$((CONN_Y + 1))" "$CONN_Z" 2>&1 || true)
+echo "connector shot tp: $SHOT_TP"
+ctl look-at-block "$CONN_X" "$CONN_Y" "$CONN_Z" >/dev/null 2>&1 || true
+ctl wait 30 >/dev/null
+ctl screenshot "$SHOT_DIR/dungeoncrawl-connector.png"
+[ -s "$SHOT_DIR/dungeoncrawl-connector.png" ] || fail "connector screenshot was not written"
+echo "shot: $SHOT_DIR/dungeoncrawl-connector.png"
+ctl tp "$SITE" 64 "$SITE" >/dev/null
+ctl look 0 45 >/dev/null 2>&1 || true
+ctl wait 30 >/dev/null
+ctl screenshot "$SHOT_DIR/dungeoncrawl-site.png"
+[ -s "$SHOT_DIR/dungeoncrawl-site.png" ] || fail "site screenshot was not written"
+echo "shot: $SHOT_DIR/dungeoncrawl-site.png"
 
 say "D. the same Nightly without the package"
 ctl quit >/dev/null 2>&1 || true

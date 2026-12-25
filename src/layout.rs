@@ -1365,10 +1365,12 @@ impl Builder {
     }
 }
 
-/// The quarter turns a node connector's model reads: the slab runs along z on
-/// a north/south edge and along x on an east/west one.
+/// The quarter turns a node connector's model reads:
+/// `Orientation.getOppositeRotationFromFacing` (N/E/S/W → 1/2/3/0). Using the
+/// jar's ordinal makes the rotated model's length axis agree with the box in
+/// `DungeonNodeConnector.adjustPositionAndBounds`.
 fn connector_rotation(side: usize) -> u8 {
-    if side.is_multiple_of(2) { 0 } else { 1 }
+    runtime::CONNECTOR_JAR_ROTATIONS[side % 4]
 }
 
 /// Roll a model's features. The facing stays in the model's own frame; the
@@ -1900,6 +1902,17 @@ mod tests {
                 l.layer
             );
         }
+    }
+
+    /// `Orientation.getOppositeRotationFromFacing`: the connector's quarter
+    /// turns must be the jar's rotation ordinal, so the rotated model's length
+    /// axis agrees with `adjustPositionAndBounds`' box.
+    #[test]
+    fn connector_turns_are_the_jars_rotation_ordinal() {
+        assert_eq!(
+            (0..4).map(connector_rotation).collect::<Vec<_>>(),
+            vec![1, 2, 3, 0]
+        );
     }
 
     #[test]
